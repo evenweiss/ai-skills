@@ -223,7 +223,7 @@ def trust_fixture_hooks(root, env, cfg, cwd):
     with process_app(root, env) as rpc:
         result = rpc.call('hooks/list', {'cwds': [str(cwd)]})['data'][0]
         assert not result['errors'] and result['hooks'], result
-        assert {hook['eventName'] for hook in result['hooks']} == {'sessionStart', 'preToolUse'}, result
+        assert {hook['eventName'] for hook in result['hooks']} == {'sessionStart', 'preToolUse', 'stop'}, result
         for hook in result['hooks']:
             assert hook['source'] == 'plugin' and hook['trustStatus'] == 'untrusted', hook
 

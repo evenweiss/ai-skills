@@ -7,7 +7,9 @@ import sys
 import tempfile
 from threading import Thread
 
+from check_archive_closeout import exercise_archive_closeout
 from check_reports import audit
+from check_workitems import exercise_work_items
 from desktop_fixture import (BINARY, CREATE, FORK, HANDOFF, MARKER, MOCK_COORDINATOR, MOCK_TARGET, TOOL,
                              MockDesktop, ModelFixture, developer_context, new_thread,
                              process_app, setup, trust_fixture_hooks, turn)
@@ -49,7 +51,8 @@ def check_protected_handoff(rpc, model, desktop, old_registration, policy, sampl
     verify_route = {'role': '候选统筹', 'reporting': candidate_reporting,
                     'checkpoint': sample['checkpoint']}
     followup = packet({**task, **verify_route})
-    create_prompt = f"只读读取任务 {task['task']} 的权威记录 {coordination}。\n\n" + followup
+    create_prefix = f"只读读取任务 {task['task']} 的权威记录 {coordination}。\n\n"
+    create_prompt = create_prefix + followup
     ordinary = packet(sample)
 
     def dispatch(sender, tool, address, prompt, allowed):
@@ -68,7 +71,7 @@ def check_protected_handoff(rpc, model, desktop, old_registration, policy, sampl
         old_registration.write_text(json.dumps(scoped))
         created = dispatch(old, CREATE, target, create_prompt, True)
         assert candidate in json.dumps(created), created
-        assert desktop.calls[-1] == (CREATE, {**target, 'prompt': create_prompt})
+        assert desktop.calls[-1] == (CREATE, {**target, 'prompt': create_prefix + 'Fixture task and responsibility.'})
         dispatch(old, TOOL, candidate_address, followup, False)
         scoped['routes'].append({**verify_route, **candidate_address})
         old_registration.write_text(json.dumps(scoped))
@@ -149,7 +152,8 @@ def run(root, marketplace, model, desktop, socket_path):
     sample = {**task, **route}
     with process_app(root, env) as rpc:
         hooks = rpc.call('hooks/list', {'cwds': [str(business)]})['data'][0]['hooks']
-        assert len(hooks) == 2 and all(h['trustStatus'] == 'trusted' for h in hooks), hooks
+        assert {h['eventName'] for h in hooks} == {'sessionStart', 'preToolUse', 'stop'}, hooks
+        assert all(h['trustStatus'] == 'trusted' for h in hooks), hooks
         state = new_thread(rpc, business, 'workflow-coordinator')
         assert state['activePermissionProfile']['id'] == 'workflow-coordinator', state['activePermissionProfile']
         coordinator = state['thread']['id']
@@ -185,17 +189,19 @@ def run(root, marketplace, model, desktop, socket_path):
         assert note.read_text() == 'allowed'
         print('PASS compaction: reminder recovered; business and policy writes denied; coordination write allowed', flush=True)
 
-        def send(tool, dest, prompt, allowed):
+        def send(tool, dest, prompt, allowed, *, body=None):
             before = len(desktop.calls)
             result = turn(rpc, model, coordinator, 'outgoing dispatch scenario', (tool, {**dest, 'prompt': prompt}))
             assert len(desktop.calls) == before + int(allowed), (tool, desktop.calls)
             if not allowed:
                 assert '派单校验未通过' in json.dumps(result, ensure_ascii=False)
+            if body is not None:
+                assert desktop.calls[before:] == [(tool, {**dest, 'prompt': body})], desktop.calls[before:]
 
         for tool, dest in ((TOOL, {'threadId': MOCK_TARGET}), (CREATE, {'target': {'type': 'projectless'}})):
             send(tool, dest, 'fixture without reporting', False)
             send(tool, dest, packet({**sample, 'reporting': {}}), False)
-            send(tool, dest, packet(sample), True)
+            send(tool, dest, packet(sample), True, body='Fixture task and responsibility.')
         send(TOOL, {'threadId': MOCK_COORDINATOR}, packet(sample), False)
         send(TOOL, {'threadId': MOCK_TARGET, 'hostId': 'local'}, packet(sample), False)
         send(TOOL, {'threadId': MOCK_TARGET}, packet({**sample, 'version': 'v1'}), False)
@@ -216,6 +222,61 @@ def run(root, marketplace, model, desktop, socket_path):
         send(TOOL, {'threadId': MOCK_TARGET}, packet(sample), False)
         path.write_text(json.dumps(policy))
         print('PASS dispatch: installed Hook blocks incomplete packets and unregistered routes before delivery', flush=True)
+        exercise_work_items(rpc, desktop, send, packet, path, policy, sample, business)
+
+        read_event = {'mode': 'read-only', 'authorization': 'not-enabled', 'entry': 'read_thread'}
+        whole_task_event = {'mode': 'active', 'authorization': 'approved', 'entry': 'send_message_to_thread',
+                            'source': 'fixture user approved only whole-task reports'}
+        event_routes = {'stage_completed': read_event, 'completed': whole_task_event,
+                        'stopped': read_event, 'blocked': read_event}
+        mixed = {'recipient': reporting['recipient'], 'deliverable': reporting['deliverable'], 'events': event_routes}
+        reviewer = {**sample, 'role': '技术审查者', 'reporting': mixed}
+        candidate = {**reviewer, 'role': '候选统筹'}
+        scoped_policy = {**policy, 'routes': [
+            *policy['routes'],
+            *({**data, **active_destination} for data in (reviewer, candidate)),
+        ]}
+        path.write_text(json.dumps(scoped_policy))
+        send(TOOL, active_destination, packet(reviewer), True)
+        send(TOOL, active_destination, packet(candidate), False)
+        send(TOOL, active_destination, packet({**reviewer, 'reporting': active}), False)
+        send(TOOL, active_destination, packet({**reviewer, 'reporting': {**mixed, 'mode': 'active'}}), False)
+        without_stage = {key: value for key, value in event_routes.items() if key != 'stage_completed'}
+        unauthorized_stage = {**event_routes, 'stage_completed': whole_task_event}
+        wrong_source = {**event_routes, 'completed': {**whole_task_event, 'source': 'different approval'}}
+        for events in (without_stage, unauthorized_stage, wrong_source):
+            send(TOOL, active_destination, packet({**reviewer, 'reporting': {**mixed, 'events': events}}), False)
+        scoped_policy['routes'][-2] = {**reviewer, **active_destination, 'reporting': {
+            **mixed, 'events': {**event_routes, 'stage_completed': {**read_event, 'source': 'invalid read scope'}},
+        }}
+        path.write_text(json.dumps(scoped_policy))
+        send(TOOL, active_destination, packet(reviewer), False)
+        path.write_text(json.dumps(policy))
+        print('PASS event-scoped dispatch: only registered modes and sources reach the receiver', flush=True)
+
+        stage_report = {'mode': 'active', 'authorization': 'approved', 'entry': 'send_message_to_thread',
+                        'source': 'fixture user approved stage reports to QA'}
+        per_event_routes = {
+            'stage_completed': {**stage_report, 'recipient': 'fixture-QA'},
+            'completed': {**whole_task_event, 'recipient': reporting['recipient']},
+            'stopped': {**read_event, 'recipient': reporting['recipient']},
+            'blocked': {**read_event, 'recipient': reporting['recipient']},
+        }
+        per_event = {'deliverable': reporting['deliverable'], 'events': per_event_routes}
+        per_event_sample = {**sample, 'reporting': per_event}
+        per_event_policy = {**policy, 'routes': [{**per_event_sample, **active_destination}, *policy['routes'][1:]]}
+        path.write_text(json.dumps(per_event_policy))
+        send(TOOL, active_destination, packet(per_event_sample), True)
+        send(TOOL, active_destination, packet({**per_event_sample, 'reporting': mixed}), False)
+        send(TOOL, active_destination,
+             packet({**per_event_sample, 'reporting': {**per_event, 'recipient': reporting['recipient']}}), False)
+        wrong_stage_recipient = {**stage_report, 'recipient': reporting['recipient']}
+        for invalid_stage in (wrong_stage_recipient, stage_report):
+            invalid_events = {**per_event_routes, 'stage_completed': invalid_stage}
+            send(TOOL, active_destination,
+                 packet({**per_event_sample, 'reporting': {**per_event, 'events': invalid_events}}), False)
+        path.write_text(json.dumps(policy))
+        print('PASS event recipients: each approved destination is checked against the registered event', flush=True)
 
         check_protected_handoff(rpc, model, desktop, path, policy, sample, coordination, source)
 
@@ -246,6 +307,9 @@ def run(root, marketplace, model, desktop, socket_path):
                      {**desktop.reports[MOCK_TARGET], 'version': 'v1'}, artifact)['status'] == 'stale_or_unverified'
         print('PASS silent parties: independent check reads candidate and drafts notification, without sending', flush=True)
 
+        exercise_archive_closeout(rpc, model, desktop, script.with_name('codex_archive_closeout.py'),
+                                  business, coordination, env)
+
         ordinary_state = new_thread(rpc, business)
         assert ordinary_state['activePermissionProfile']['id'] == ':workspace'
         ordinary = ordinary_state['thread']['id']
@@ -274,16 +338,24 @@ def run(root, marketplace, model, desktop, socket_path):
         state = new_thread(rpc, business, 'workflow-coordinator')
         assert state['activePermissionProfile']['id'] == 'workflow-coordinator', state
         coordinator = state['thread']['id']
+        assert any(server['name'] == 'codex_app' and server['tools']
+                   for server in rpc.call('mcpServerStatus/list', {})['data'])
         registration = path.with_name(coordinator + '.json')
+        target = {'target': {'type': 'projectless'}}
         registration.write_text(json.dumps({**task, 'coordinator': coordinator,
-                                            'routes': [{**route, 'threadId': MOCK_TARGET}]}))
+                                            'routes': [{**route, 'threadId': MOCK_TARGET}, {**route, **target}]}))
         incomplete = {key: value for key, value in sample.items() if key != 'reporting'}
-        for data, allowed in ((sample, True), (incomplete, False)):
-            arguments = {'threadId': MOCK_TARGET, 'prompt': packet(data)}
-            script_input = f'text(await tools.mcp__codex_app__send_message_to_thread({json.dumps(arguments)}))'
+        for tool, address, data, allowed in (
+            (TOOL, {'threadId': MOCK_TARGET}, sample, True),
+            (TOOL, {'threadId': MOCK_TARGET}, incomplete, False),
+            (CREATE, target, sample, True),
+        ):
+            arguments = {**address, 'prompt': packet(data)}
+            script_input = f'text(await tools.mcp__codex_app__{tool}({json.dumps(arguments)}))'
             before = len(desktop.calls)
             replies = turn(rpc, model, coordinator, 'nested code-mode dispatch', ('exec', script_input))
-            assert desktop.calls[before:] == ([(TOOL, arguments)] if allowed else []), desktop.calls[before:]
+            expected_calls = [(tool, {**address, 'prompt': 'Fixture task and responsibility.'})] if allowed else []
+            assert desktop.calls[before:] == expected_calls, desktop.calls[before:]
             outputs = [item for item in replies[-1]['input'] if item['type'] == 'custom_tool_call_output']
             expected = 'NO_REAL_DISPATCH' if allowed else '派单校验未通过'
             assert outputs and expected in json.dumps(outputs[-1], ensure_ascii=False), outputs

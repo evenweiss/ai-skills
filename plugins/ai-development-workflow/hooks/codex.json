@@ -25,6 +25,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${PLUGIN_ROOT}/skills/ai-development-workflow/scripts/codex_archive_closeout.py\"",
+            "statusMessage": "核对交接归档申请",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

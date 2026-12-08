@@ -6,7 +6,9 @@ The harness installs the plugin in a disposable profile and derives trust for th
 
 The scenarios cover write permissions after actual compaction, dispatch rejection before delivery, protected coordinator handoff, a manual independent checkpoint when both chats were silent, and ordinary chat behavior. The handoff fixture provisions a read-only candidate before delivery and checks the installed Hook before and after the candidate reads the cutover record. The report classification helper is a test fixture. The independent monitor is not deployed and does not send notifications.
 
-The last case enables code mode in the bundled app-server. A protected coordinator calls the mock desktop through JavaScript. The receiver must get the valid packet exactly once. A packet missing its reporting instructions must return the dispatch Hook's denial and reach the receiver zero times.
+The work-item cases use two same-target creation routes with the same role. They cover duplicate creation after an unknown receipt, checked follow-up messages, pending and historical bindings, and coexistence with a separate legacy route. The fake desktop receiver sees the actual tool arguments after interception.
+
+The last case enables code mode in the bundled app-server. For both creation and follow-up dispatch, the receiver must get only the task body once. A packet missing its reporting instructions must return the dispatch Hook's denial and reach the receiver zero times.
 
 ## Skill behavior exercises
 
