@@ -17,6 +17,7 @@
 | [git-flow](skills/git-flow/SKILL.md) | Git Flow feature / release / hotfix 分支的创建、检出与 finish：从生产主干建分支，版本号自动计算，finish 合并主干 + develop 并打 Tag |
 | [identity](skills/identity/SKILL.md) | 检测项目类型（前端/后端/全栈/移动端/数据科学/DevOps 等），自动设定 agent 身份 |
 | [generate-refactor-docs](skills/generate-refactor-docs/SKILL.md) | 为页面、直连接口及关联后端重构生成本地 Markdown 需求、契约、方案和验收用例 |
+| [generate-dev-plan](skills/generate-dev-plan/SKILL.md) | 生成详细开发方案：逐项写清开发背景、开发内容、验收用例与落实流程，含前置影响评估、后置验收与落实结果登记 |
 
 每个技能的详细用法见其目录下的 `SKILL.md`。
 
