@@ -70,6 +70,4 @@ description: 为前端、后端或全栈重构生成本地 Markdown 现状梳理
 
 ## Markdown 交付与验收
 
-生成、更新均按[保存与回读](references/markdown-delivery.md#文件更新与回读)纠正歧义、冲突和重复，复核引用。按[文档审查](references/document-review.md)逐条检查表述、本轮改动和交付影响，区分设计缺陷、待决策、待实施验证与已接受限制。仅修链接也核对上下文和关联条目。
-
-重构后产品、新接口、重构开发总览或用例按[交叉验收条件](references/document-review.md#四类文档如何交叉验收)选择局部或交叉核对，影响不明时扩大核查。
+生成或更新文档后必须按[保存与回读流程](references/markdown-delivery.md#文件更新与回读)验收，发现问题在授权范围内修正并复核。验收范围和判定标准见[文档审查](references/document-review.md)。
