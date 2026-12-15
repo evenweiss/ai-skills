@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.17.1] - 2026-12-15
+
+### Fixed
+
+- 将 `generate-refactor-docs` 在 Codex 中的候选标题改为「重构任务文档生成」，技能 ID、简介和触发规则保持不变。
+
 ## [0.17.0] - 2026-12-15
 
 ### Breaking Changes
