@@ -1,0 +1,9 @@
+{"id": "TR1", "should_trigger": true, "kind": "explicit", "prompt": "使用 $generate-refactor-docs，只审查管理页的已落地迁移差异，不改文件或联网：已确认目标为任务状态显示“未开始”，实际迁移组件显示“待开始”；仅核对这个文案，其他状态不在范围。代码已实施，运行测试与部署未验证。请报告具体差异与状态。"}
+{"id": "TR2", "should_trigger": true, "kind": "implicit", "prompt": "请只审查以下页面迁移后的本地产品设计片段，列出范围内缺口与设计结论，不联网、不改文件、不执行业务请求：新文字字段页面沿用已确认行为，去首尾空白、保留内部空格、允许空串，保存、显示、再次编辑均用处理值；页面以普通文本显示且不解释HTML。成功提示“保存成功”，失败保留当前输入并提示“保存失败”。接口允许空串，业务成功true、明确失败false，方案及用例与以上一致，均未实施、未执行。只审这些已给规则，无其他入口或分支，不补建整套文档。"}
+{"id": "TR3", "should_trigger": true, "kind": "contextual", "prompt": "正在整理管理页面从旧模板迁到独立前端的资料，产品同事担心评审把新页面的实现当成已确认需求。请只审查下列落地差异：用户确认分页每页20条，实际迁移代码设置30条；本轮只核对每页条数，不改代码、文档或其他规则，不联网、不执行业务请求。运行测试尚未执行。"}
+{"id": "TR4", "should_trigger": true, "kind": "standalone-backend", "prompt": "只将metrics服务供定时任务使用的指标查询接口迁往新Java模块，与页面迁移、页面调用及用户交互无关。请先给仅后端重构开发总览的检查要点，不联网、不取证真实仓库、不改文件。"}
+{"id": "TR5", "should_trigger": false, "kind": "frontend-code-only", "prompt": "请审查记录页的一处 CSS 代码修改建议：将 .save-button 的 color 从 red 改为 blue。只根据这两处值说明修改位置，不联网、不读取真实仓库或修改文件。"}
+{"id": "TR6", "should_trigger": false, "kind": "general-document", "prompt": "只做中文校对：把“今天的会义改为下午三点”中的错别字改正，直接返回改好的句子，不联网。"}
+{"id": "TR7", "should_trigger": true, "kind": "page-backend-only", "prompt": "资源分类页的直连接口从original-api迁到group-api，本次只迁后端，保留旧页面、路径、字段及错误消费不变。请只给该接口迁移的后端重构总览与兼容验收摘要，不联网、不改文件或发布。"}
+{"id": "TR8", "should_trigger": true, "kind": "frontend-only", "prompt": "标签列表从旧模板迁往独立前端，后端接口保持不变。请只写该页面的前端重构总览摘要，说明已有接口依赖和页面验收，不补后端改造或整套文档，不联网、不实施或发布。"}
+{"id": "TR9", "should_trigger": true, "kind": "specified-project", "prompt": "两个管理页经view-gateway调用index-core服务，本次只迁移view-gateway项目，页面与index-core均保留。请只写该项目的重构开发总览及入站出站兼容检查摘要，不联网、不修改代码或外部文档。"}
