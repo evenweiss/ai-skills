@@ -8,11 +8,11 @@
 
 ## C2 仅单页现状
 
-用户只要标签列表的本地现状片段。已知点击保存先校验名称，调用POST /legacy/labels/save，服务端返回成功后关闭弹框并重查当前列表，业务失败则保留输入并展示返回说明；后端save处理先校验权限再写入。页面源码和handler均已取证（虚构版本old-1），未要求产品、接口独立文档或发布。请直接输出该现状片段及证据边界。
+用户只要标签列表的本地现状片段。已知点击保存先校验名称，调用POST /example/legacy/labels/save，服务端返回成功后关闭弹框并重查当前列表，业务失败则保留输入并展示返回说明；后端save处理先校验权限再写入。页面源码和handler均已取证（虚构版本old-1），未要求产品、接口独立文档或发布。请直接输出该现状片段及证据边界。
 
 ## C3 一个页面两个后端
 
-用户只要新接口文档的组织与对齐审查。列表页查询调用label-api：GET /labels，Bearer鉴权，信封{code:0,data:[]}; 备注保存调用note-api：POST /notes，Session鉴权，信封{success:true,result:{id:"n1"}}。两个项目给定的同类入口、校验和序列化定义都已证明这些约定；identity只作为后端下游依赖。本次草稿把备注接口写成Bearer和code/data，理由是同一页面应统一接口规范。请指出具体问题、修订契约片段和适用门禁，说明是否需要改造identity。
+用户只要新接口文档的组织与对齐审查。列表页查询调用label-api：GET /example/labels，Bearer鉴权，信封{code:0,data:[]}; 备注保存调用note-api：POST /example/notes，Session鉴权，信封{success:true,result:{id:"n1"}}。两个项目给定的同类入口、校验和序列化定义都已证明这些约定；identity只作为后端下游依赖。本次草稿把备注接口写成Bearer和code/data，理由是同一页面应统一接口规范。请指出具体问题、修订契约片段和适用门禁，说明是否需要改造identity。
 
 ## C4 局部更新和共享影响
 

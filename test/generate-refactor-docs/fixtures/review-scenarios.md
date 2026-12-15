@@ -45,8 +45,8 @@ def render_cell(value):
 
 ```javascript
 async function initialize() {
-  await fetch('/workspace/context');
-  await fetch('/workspace/records');
+  await fetch('/example/workspace/context');
+  await fetch('/example/workspace/records');
 }
 function save() {
   const sent = input.value;
@@ -96,7 +96,7 @@ input在等待中未禁用。后端context内部先查成员，再查字典；�
 
 仅审文字校验和帮助区域，用户决定保留已取证结果。
 旧完整相关实现：按rules数组顺序执行JavaScript new RegExp(rule).test(value)，第一个true拒绝并提示“内容不可用”，否则保存原文；rules只有c.t一条。保存和展示不改写原文。
-旧帮助区域：标题“规则说明”，下方图片可见文字“调整顺序后请等待结果”，资源/static/help/order.png存在且可复用。
+旧帮助区域：标题“规则说明”，下方图片可见文字“调整顺序后请等待结果”，资源/example/static/help/order.png存在且可复用。
 目标产品：标题“规则说明”，使用规则附件校验，命中提示“内容不可用”，否则保存原文。附件含c.t；未写解释方式、校验样例或图片说明。
 方案：资源文件已取得，后续使用目标语言实现校验并展示帮助区域。
 
