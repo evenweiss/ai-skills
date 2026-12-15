@@ -1,3 +1,3 @@
 interface:
-  display_name: "生成重构文档"
+  display_name: "重构任务文档生成"
   short_description: "编写和审查重构文档、接口契约与 Bug 汇总，核对既有方案及落地差异"
