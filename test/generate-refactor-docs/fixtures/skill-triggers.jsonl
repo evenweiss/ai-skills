@@ -7,3 +7,4 @@
 {"id": "TR7", "should_trigger": true, "kind": "page-backend-only", "prompt": "资源分类页的直连接口从original-api迁到group-api，本次只迁后端，保留旧页面、路径、字段及错误消费不变。请只给该接口迁移的后端重构总览与兼容验收摘要，不联网、不改文件或发布。"}
 {"id": "TR8", "should_trigger": true, "kind": "frontend-only", "prompt": "标签列表从旧模板迁往独立前端，后端接口保持不变。请只写该页面的前端重构总览摘要，说明已有接口依赖和页面验收，不补后端改造或整套文档，不联网、不实施或发布。"}
 {"id": "TR9", "should_trigger": true, "kind": "specified-project", "prompt": "两个管理页经view-gateway调用index-core服务，本次只迁移view-gateway项目，页面与index-core均保留。请只写该项目的重构开发总览及入站出站兼容检查摘要，不联网、不修改代码或外部文档。"}
+{"id": "TR10", "should_trigger": true, "kind": "generic-plan", "prompt": "记录列表由旧模板迁往独立前端，保留查询接口、筛选和分页行为，后端不改。帮我出个重构方案。只根据这些材料回答，不联网、不改文件。"}
