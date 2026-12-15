@@ -21,6 +21,46 @@
 
 每个技能的详细用法见其目录下的 `SKILL.md`。
 
+<details>
+<summary><strong>generate-refactor-docs · 重构文档生成流程与执行原则</strong></summary>
+
+完整重构任务先明确业务需求和验收预期，再编写重构开发总览。
+
+```mermaid
+flowchart TB
+    A([确定重构范围与验收目标])
+    B["① 旧逻辑取证<br/>梳理源码、业务规则及跨项目调用链"]
+    C["② 还原旧行为<br/>现状梳理、旧接口、重构前产品需求"]
+    D["③ 确认重构目标<br/>明确沿用规则、业务变更及 Bug 处理"]
+    E["④ 编写目标需求与接口契约<br/>重构后产品需求、新接口或既有契约"]
+    F["⑤ 编写详细验收测试用例<br/>功能、边界、异常、权限及回归场景"]
+    G["⑥ 编写重构开发总览<br/>项目分工、依赖、交接及验收范围"]
+    H["⑦ 文档回读与交叉验收<br/>检查遗漏、歧义、冲突及重复"]
+    I([交付本地 Markdown 文档])
+
+    A --> B --> C --> D --> E --> F --> G --> H --> I
+
+    classDef endpoint fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef normal fill:#f1f5f9,stroke:#94a3b8,color:#334155
+    classDef confirm fill:#fef3c7,stroke:#d97706,color:#92400e
+    classDef testing fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#065f46
+
+    class A,I endpoint
+    class B,C,E,G,H normal
+    class D confirm
+    class F testing
+```
+
+**执行原则**
+
+- **按需交付**　可单独生成或更新指定文档，复用已有成果，无须执行全部阶段。
+- **证据优先**　主动查证旧逻辑。发现 Bug 时说明问题、影响及修复建议，由用户决定处理方式。
+- **测试先行**　依据已确认的业务需求和适用接口契约，编写可独立执行、可判定结果的验收用例。
+- **变更回流**　需求变化后，依次核对受影响的需求与接口契约、测试用例及开发总览。
+- **职责边界**　详细开发方案、代码实施和测试执行由后续开发阶段负责。
+
+</details>
+
 ## 插件
 
 [ai-development-workflow](plugins/ai-development-workflow/) 提供跨会话开发协作、压缩续接与独立验收。通过 Luminae Helper 安装：
