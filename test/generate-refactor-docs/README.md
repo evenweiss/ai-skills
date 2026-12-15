@@ -2,7 +2,7 @@
 
 本目录独立于[技能入口](../../skills/generate-refactor-docs/SKILL.md)，无需随技能安装。案例使用虚构项目和数据。目录、版本和跨文档链接按本地 Markdown 检查，不依赖特定发布平台。
 
-- 13 份 Markdown 输入含 88 个情境，覆盖任务范围、证据、兼容、缺陷归属、文档组织与交付验收。按[评分依据](review-scenarios.md)的分组链接定位输入。
+- 13 份 Markdown 输入含 94 个情境，覆盖任务范围、证据、兼容、缺陷归属、文档组织与交付验收。按[评分依据](review-scenarios.md)的分组链接定位输入。
 - [触发样例](fixtures/skill-triggers.jsonl)含 10 条独立请求，8 条预期加载，2 条预期不加载。
 
 ## 逐案回归
