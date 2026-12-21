@@ -1,0 +1,12 @@
+{"id": "TP1", "should_trigger": true, "kind": "explicit", "prompt": "使用 $generate-dev-plan，为列表页筛选参数调整生成详细开发方案：范围已与产品确认，只改后端查询参数，保留旧请求兼容。请输出本地 Markdown 文档，不修改代码、不联网。"}
+{"id": "TP2", "should_trigger": true, "kind": "implicit", "prompt": "已和产品确认把导出接口超时时间从 30 秒调整为 120 秒，范围只限后端，回退为改回原配置。请写一份实施方案，写清开发内容、验收用例和回退方式，不改代码。"}
+{"id": "TP3", "should_trigger": true, "kind": "implicit", "prompt": "我们排查完缓存键冲突问题，沟通结论是缓存键增加业务前缀、旧键保留一个版本周期。请根据这些已确认内容生成详细开发方案文档，不动代码、不联网。"}
+{"id": "TP4", "should_trigger": true, "kind": "explicit", "prompt": "把这套已确认需求写成开发方案：会员等级接口新增等级字段，前端不改。方案需包含开发背景、开发内容、验收用例和落实流程，只输出文档。"}
+{"id": "TP5", "should_trigger": true, "kind": "contextual", "prompt": "项目群里讨论过导出任务重复执行的问题，结论是加任务幂等键并保留人工重试入口，其余行为不变。请据此出一份详细的实施方案，不实施、不联网。"}
+{"id": "TP6", "should_trigger": true, "kind": "generic-plan", "prompt": "订单列表筛选条件调整已经沟通清楚了，帮我生成一份详细的开发方案，落盘到本地 Markdown，不要直接改代码。"}
+{"id": "TP7", "should_trigger": true, "kind": "explicit", "prompt": "请为这次接口参数兼容调整产出实施方案文档（Markdown）：参数缺省行为、非法值处理、边界及故障路径、验收和回退都要写清；只写文档不改代码。"}
+{"id": "TN1", "should_trigger": false, "kind": "direct-code-change", "prompt": "帮我直接改一下这个接口的分页参数校验，默认每页 20 条，改完即可，不用写方案。"}
+{"id": "TN2", "should_trigger": false, "kind": "small-local-fix", "prompt": "这段判断空值的代码写错了，帮我把这一行修一下，不用写文档。"}
+{"id": "TN3", "should_trigger": false, "kind": "verbal-advice", "prompt": "这个接口超时问题你觉得怎么改比较好？简单说下思路就行，不用出文档。"}
+{"id": "TN4", "should_trigger": false, "kind": "general-document", "prompt": "帮我润色这段会议纪要，改成更正式的中文，直接返回改好的文字。"}
+{"id": "TN5", "should_trigger": false, "kind": "code-explanation", "prompt": "解释一下这个函数是做什么的，只回答问题，不写文档。"}
