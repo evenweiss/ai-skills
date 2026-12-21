@@ -15,7 +15,7 @@
 
 ## 场景回归
 
-[场景输入](fixtures/scenario-inputs.md)含 6 个独立案例，覆盖完整沟通、沟通缺口、对话与证据冲突、推测标注、小改动裁剪、执行错漏处理。评分依据见[回归评分依据](review-scenarios.md)。
+[场景输入](fixtures/scenario-inputs.md)含 6 个独立案例，覆盖完整沟通、沟通缺口、对话与证据冲突、推测标注、小改动边界、执行错漏处理。评分依据见[回归评分依据](review-scenarios.md)。
 
 ### 逐案回归
 
