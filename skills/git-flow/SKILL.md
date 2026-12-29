@@ -1,6 +1,6 @@
 ---
 name: git-flow
-description: 用户要求创建、检出或 finish Git Flow 的 feature、release、hotfix 分支时使用；不适用于普通 Git 操作或只读 Git 问答。
+description: 用户要求创建、检出或 finish Git Flow 的 feature、release、hotfix 分支，或明确要求按 Git Flow 完成其他开发分支（如 fix/*）时使用。不适用于普通 Git 操作或只读 Git 问答。
 ---
 
 # Git Flow
@@ -12,6 +12,8 @@ description: 用户要求创建、检出或 finish Git Flow 的 feature、releas
 | feature | `feature/<功能简称>` | 根据实际改动与兼容性确定级别后计算 |
 | release | `release/X.Y.Z`；未提供目标版本时询问 | 使用分支指定版本，并校验其不低于实际变更所需的最低版本 |
 | hotfix | `hotfix/X.Y.Z`；创建时按计划修复估算版本 | finish 时重新按实际改动分级，最终 Tag 可能与分支名不同 |
+
+执行 Finish 时核实实际源分支并通过 `--branch` 传入。对 `feature/`、`hotfix/`、`release/` 分别用 `finish-feature`、`finish-hotfix`、`finish-release`，不得绕过 release 目标校验。其他已明确获准完成的普通开发分支（如 `fix/*`）沿用 `finish-feature`，不自动改名或新建分支。显式传入的源分支须与模式匹配。仅独立算号时，非 release 模式仍可省略分支参数。
 
 ## 先判断变更级别，再计算版本
 
@@ -34,11 +36,13 @@ description: 用户要求创建、检出或 finish Git Flow 的 feature、releas
 
 ## 版本计算
 
-版本按三个数字段比较，只接受严格的 `X.Y.Z`。使用 [版本计算脚本](scripts/version.py) 获取创建 hotfix、release 校验及三类 finish 的候选版本；在仓库根目录运行。创建分支时按[创建与检出](references/create.md)核对远端分支和 Tag。
+新版本目标使用 `X.Y.Z`，各段除单独的 `0` 外不允许前导零。历史 Tag 按数字段比较，不自动改名或覆盖。使用 [版本计算脚本](scripts/version.py) 获取创建 hotfix、release 校验及三类 finish 的候选版本；在仓库根目录运行。创建分支时按[创建与检出](references/create.md)核对远端分支和 Tag。
 
-Finish 计算版本时只核对远端生产主干和 Tag。feature、hotfix 从生产主干可达的最高正式 Tag 按评估级别递增，release 校验自身指定的版本。其他分支的编号不参与计算，也不占用正式 Tag。项目明确约定的版本预留仍须遵守。
+Finish 以远端生产主干可达的最高正式 Tag 为基准，普通开发分支和 hotfix 按评估级别递增，release 校验自身指定的版本。同值基准 Tag 只比较生产主干可达的提交。指向同一提交时优先用规范名称，指向不同生产提交或无法核实可能影响基准的 Tag 时暂停定版。浅克隆中未列为可达的同值或更高版本，须核实完整历史后再排除。已确认在主干外的别名、无关低版本 Tag 缺失或不一致不阻断定版。其他分支的编号不参与计算，也不占用正式 Tag。项目明确约定的版本预留仍须遵守。
 
-三类 finish 必须显式传入评估后的 `--bump patch|minor|major`；其中 `--bump` 表示实际递增的数字段，`0.x` 默认政策中的不兼容变更传 `minor`，明确确认发布 `1.0.0` 时才传 `major` 或采用该显式 release 目标。脚本只核对引用、校验目标和计算版本，不分析 diff 或替代兼容性判断；只读本地 Git 和实时远端引用，输出一行 JSON，不创建分支、提交或 Tag。
+候选占用按版本数值检查。创建 release 和 Finish 均须排除所有远端同值 Tag（含生产主干外的 Tag）。仅 Finish 额外检查本地同值 Tag。
+
+所有 Finish 模式必须显式传入评估后的 `--bump patch|minor|major`；其中 `--bump` 表示实际递增的数字段，`0.x` 默认政策中的不兼容变更传 `minor`，明确确认发布 `1.0.0` 时才传 `major` 或采用该显式 release 目标。脚本只核对引用、校验目标和计算版本，不分析 diff 或替代兼容性判断；只读本地 Git 和实时远端引用，输出一行 JSON，不创建分支、提交或 Tag。
 
 `status=error` 时停止并处理原因；`status=needs_review` 时展示依据并暂停确认，不自行改算。没有合格 Tag、版本线或格式约定不明时暂停核对；不得猜测、覆盖 Tag 或重写历史。release 目标须高于基准 Tag，且不低于所判级别算出的最低版本；不足时说明原因，不为保留分支名而降低级别或自行改名。
 
@@ -47,4 +51,4 @@ Finish 计算版本时只核对远端生产主干和 Tag。feature、hotfix 从�
 - 新建或检出已有分支：读 [创建与检出](references/create.md)。
 - 完成分支：读 [Finish](references/finish.md)。
 
-结束时报告实际分支、版本 Tag、已推送及已删除的引用；失败时列明已完成和未完成的步骤。
+Finish 按第 6 步简报结果。失败时说明已完成和未完成的步骤。
