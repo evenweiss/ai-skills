@@ -38,6 +38,13 @@ def calculate(args):
     if finishing and args.bump not in ("patch", "minor", "major"):
         raise ValueError("finish requires --bump patch|minor|major after compatibility assessment")
 
+    # Calculation-only callers may omit the branch outside release mode.
+    if finishing and args.branch:
+        kind, sep, _ = args.branch.removeprefix("refs/heads/").partition("/")
+        expected = f"finish-{kind}" if sep and kind in ("hotfix", "release") else "finish-feature"
+        if args.mode != expected:
+            raise ValueError(f"branch {args.branch} requires {expected} mode")
+
     repo = Path(args.repo).resolve()
     if Path(git(repo, "rev-parse", "--show-toplevel")).resolve() != repo:
         raise ValueError("repo must be the repository root")
@@ -65,22 +72,45 @@ def calculate(args):
         line.split("\t", 1)
         for line in git(repo, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/tags").splitlines()
     )
+    # Parse historical spellings numerically, but compare the exact tag objects.
+    tags = []
+    for ref in live:
+        if ref.startswith("refs/tags/") and not ref.endswith("^{}"):
+            name = ref.removeprefix("refs/tags/")
+            parsed = version(name)
+            if parsed is not None:
+                tags.append((parsed, name))
+
+    # Once the highest reachable tag is verified, lower tags cannot change a finish.
+    # Branch creation retains its original all-tags consistency check.
     reachable = []
-    for ref, sha in live.items():
-        if not ref.startswith("refs/tags/") or ref.endswith("^{}"):
-            continue
-        name = ref.removeprefix("refs/tags/")
-        parsed = version(name)
-        if parsed is None:
-            continue
-        if local_tags.get(ref) != sha:
+    unmerged = []
+    for number, name in sorted(tags, reverse=True):
+        if finishing and reachable and number < reachable[0][0]:
+            break
+        ref = f"refs/tags/{name}"
+        if local_tags.get(ref) != live[ref]:
             raise ValueError(f"local tag {name} differs from remote; fetch and retry")
         if name in merged_tags:
-            reachable.append((parsed, name))
+            reachable.append((number, name))
+        else:
+            unmerged.append(name)
     if not reachable:
         raise ValueError("no X.Y.Z tag reachable from remote production branch")
 
-    tag_number, tag_name = max(reachable)
+    # A shallow boundary can hide a same-version alias or a higher production tag.
+    if finishing and unmerged and git(repo, "rev-parse", "--is-shallow-repository") == "true":
+        raise ValueError(f"shallow history cannot establish reachability of tag {unmerged[0]}")
+
+    tag_number, tag_name = reachable[0]
+    if finishing and len(reachable) > 1:
+        # Only the top version remains. Distinct annotated tags can peel to one commit.
+        objects = [live[f"refs/tags/{name}"] + "^{commit}" for _, name in reachable]
+        commits = git(repo, "rev-parse", *objects).splitlines()
+        if len(commits) != len(objects) or len(set(commits)) != 1:
+            raise ValueError(f"ambiguous production commits for version {render(tag_number)}")
+        if (tag_number, render(tag_number)) in reachable:
+            tag_name = render(tag_number)
     result = {
         "status": "ok",
         "mode": args.mode,
@@ -108,8 +138,8 @@ def calculate(args):
                     hotfixes.append((parsed, name))
         highest_hotfix = max(hotfixes) if hotfixes else None
         result["highest_remote_hotfix"] = highest_hotfix[1] if highest_hotfix else None
-        base = max(tag_number, highest_hotfix[0]) if highest_hotfix else tag_number
-        candidate = render((base[0], base[1], base[2] + 1))
+        highest = max(tag_number, highest_hotfix[0]) if highest_hotfix else tag_number
+        candidate = render((highest[0], highest[1], highest[2] + 1))
         result["candidate"] = f"hotfix/{candidate}"
         if highest_hotfix and highest_hotfix[0] > tag_number and highest_hotfix[0][:2] != tag_number[:2]:
             result["status"] = "needs_review"
@@ -123,8 +153,8 @@ def calculate(args):
             raise ValueError("release mode requires --branch release/X.Y.Z")
         target = args.branch.removeprefix("release/")
         parsed = version(target)
-        if parsed is None or parsed <= tag_number:
-            raise ValueError("release version must be X.Y.Z and higher than production tag")
+        if parsed is None or render(parsed) != target or parsed <= tag_number:
+            raise ValueError("release version must be X.Y.Z without leading zeros and higher than production tag")
         if finishing and parsed < minimum:
             raise ValueError(f"release version must be at least {render(minimum)} for --bump {args.bump}")
         result["candidate"] = target
@@ -135,8 +165,16 @@ def calculate(args):
 
     candidate = result["candidate"]
     if finishing or args.mode == "create-release":
-        if f"refs/tags/{candidate}" in live:
-            raise ValueError(f"remote tag {candidate} already exists")
+        # Compare numeric identities too: 02.0.1 must not bypass occupancy of 2.0.1.
+        target_number = version(candidate)
+        for number, name in tags:
+            if number == target_number:
+                raise ValueError(f"remote tag {name} already exists")
+        if finishing:
+            for ref in local_tags:
+                name = ref.removeprefix("refs/tags/")
+                if version(name) == target_number:
+                    raise ValueError(f"local tag {name} already exists")
 
     if args.mode == "create-release":
         # The exact release branch name was checked above.
