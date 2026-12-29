@@ -34,7 +34,11 @@ description: 用户要求创建、检出或 finish Git Flow 的 feature、releas
 
 ## 版本计算
 
-版本按三个数字段比较，只接受严格的 `X.Y.Z`。使用 [版本计算脚本](scripts/version.py) 获取创建 hotfix、release 校验及三类 finish 的候选版本；先获取最新远端生产主干、分支和 Tag，再在仓库根目录运行。三类 finish 必须显式传入评估后的 `--bump patch|minor|major`；其中 `--bump` 表示实际递增的数字段，`0.x` 默认政策中的不兼容变更传 `minor`，明确确认发布 `1.0.0` 时才传 `major` 或采用该显式 release 目标。脚本只核对引用、校验目标和计算版本，不分析 diff 或替代兼容性判断；只读本地 Git 和实时远端引用，输出一行 JSON，不创建分支、提交或 Tag。
+版本按三个数字段比较，只接受严格的 `X.Y.Z`。使用 [版本计算脚本](scripts/version.py) 获取创建 hotfix、release 校验及三类 finish 的候选版本；在仓库根目录运行。创建分支时按[创建与检出](references/create.md)核对远端分支和 Tag。
+
+Finish 计算版本时只核对远端生产主干和 Tag。feature、hotfix 从生产主干可达的最高正式 Tag 按评估级别递增，release 校验自身指定的版本。其他分支的编号不参与计算，也不占用正式 Tag。项目明确约定的版本预留仍须遵守。
+
+三类 finish 必须显式传入评估后的 `--bump patch|minor|major`；其中 `--bump` 表示实际递增的数字段，`0.x` 默认政策中的不兼容变更传 `minor`，明确确认发布 `1.0.0` 时才传 `major` 或采用该显式 release 目标。脚本只核对引用、校验目标和计算版本，不分析 diff 或替代兼容性判断；只读本地 Git 和实时远端引用，输出一行 JSON，不创建分支、提交或 Tag。
 
 `status=error` 时停止并处理原因；`status=needs_review` 时展示依据并暂停确认，不自行改算。没有合格 Tag、版本线或格式约定不明时暂停核对；不得猜测、覆盖 Tag 或重写历史。release 目标须高于基准 Tag，且不低于所判级别算出的最低版本；不足时说明原因，不为保留分支名而降低级别或自行改名。
 
