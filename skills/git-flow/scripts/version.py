@@ -42,13 +42,17 @@ def calculate(args):
     if Path(git(repo, "rev-parse", "--show-toplevel")).resolve() != repo:
         raise ValueError("repo must be the repository root")
 
-    refs = git(repo, "ls-remote", "--heads", "--tags", args.remote).splitlines()
+    production_ref = f"refs/heads/{args.production}"
+    if finishing:
+        # Branch numbers reserve no release tags. Only creation needs other branch names.
+        refs = git(repo, "ls-remote", "--refs", args.remote, production_ref, "refs/tags/*")
+    else:
+        refs = git(repo, "ls-remote", "--heads", "--tags", args.remote)
     live = {}
-    for line in refs:
+    for line in refs.splitlines():
         sha, ref = line.split("\t", 1)
         live[ref] = sha
 
-    production_ref = f"refs/heads/{args.production}"
     production_sha = live.get(production_ref)
     if not production_sha:
         raise ValueError(f"remote {production_ref} is missing")
@@ -93,15 +97,15 @@ def calculate(args):
         else:
             minimum = (major + 1, 0, 0)
         result.update(bump=args.bump, minimum_version=render(minimum))
-    hotfixes = []
-    for ref in live:
-        if ref.startswith("refs/heads/hotfix/"):
-            name = ref.removeprefix("refs/heads/hotfix/")
-            parsed = version(name)
-            if parsed is not None:
-                hotfixes.append((parsed, name))
 
     if args.mode == "create-hotfix":
+        hotfixes = []
+        for ref in live:
+            if ref.startswith("refs/heads/hotfix/"):
+                name = ref.removeprefix("refs/heads/hotfix/")
+                parsed = version(name)
+                if parsed is not None:
+                    hotfixes.append((parsed, name))
         highest_hotfix = max(hotfixes) if hotfixes else None
         result["highest_remote_hotfix"] = highest_hotfix[1] if highest_hotfix else None
         base = max(tag_number, highest_hotfix[0]) if highest_hotfix else tag_number
@@ -129,17 +133,16 @@ def calculate(args):
         if f"refs/heads/{args.branch}" in live:
             raise ValueError("candidate release branch already exists on remote")
 
-    if args.mode.startswith("finish-") or args.mode == "create-release":
-        candidate = result["candidate"]
+    candidate = result["candidate"]
+    if finishing or args.mode == "create-release":
         if f"refs/tags/{candidate}" in live:
             raise ValueError(f"remote tag {candidate} already exists")
-        other = [
-            f"{kind}/{candidate}" for kind in ("hotfix", "release")
-            if f"refs/heads/{kind}/{candidate}" in live and f"{kind}/{candidate}" != args.branch
-        ]
-        if other:
+
+    if args.mode == "create-release":
+        # The exact release branch name was checked above.
+        if f"refs/heads/hotfix/{candidate}" in live:
             result["status"] = "needs_review"
-            result["reason"] = "candidate version has another remote branch: " + ", ".join(other)
+            result["reason"] = f"candidate version has another remote branch: hotfix/{candidate}"
     return result
 
 
