@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.18.1] - 2026-12-29
+
+### Fixed
+
+- 修复 `git-flow` 在 finish 时因其他 `hotfix` 或 `release` 分支同号而暂停定版的问题。feature 和 hotfix 从生产主干可达的最高正式 Tag 按变更级别递增，release 仍校验指定版本。创建分支时的编号规则和已有 Tag 的冲突检查保持不变。
+
 ## [0.18.0] - 2026-12-21
 
 ### Breaking Changes
