@@ -232,6 +232,12 @@ class VersionTests(unittest.TestCase):
             with self.subTest(mode=mode, branch=branch):
                 self.assert_rejected("mode", mode=mode, branch=branch, bump="patch")
         self.assert_candidate("2.4.8", mode="finish-feature", branch="fix/report", bump="patch")
+        for mode, branch in [
+            ("finish-feature", "refs/heads/fix/item"),
+            ("finish-hotfix", "refs/heads/hotfix/2.4.9"),
+        ]:
+            with self.subTest(mode=mode, branch=branch):
+                self.assert_candidate("2.4.8", mode=mode, branch=branch, bump="patch")
         self.assert_candidate("2.4.8", mode="finish-hotfix", bump="patch")
         self.assert_rejected("release mode", mode="finish-release", bump="patch")
 
