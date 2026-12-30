@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.18.4] - 2026-12-30
+
+### Added
+
+- 为 `git-flow` 补充两项回归测试，验证 `finish-feature` 和 `finish-hotfix` 在分支类型匹配时能正确处理 `refs/heads/` 开头的完整分支名。版本计算逻辑未变。
+
 ## [0.18.3] - 2026-12-29
 
 ### Fixed
