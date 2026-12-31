@@ -141,5 +141,5 @@ plugins/<id>/           # 插件清单、Hook 和插件内使用的技能
 
 下游工具从本仓库获取对应内容：
 
-- [luminae-helper](https://github.com/evenweiss/luminae-helper) — 按正式 Tag 获取公共技能，打包时从本仓库读取插件
+- [luminae-helper](https://github.com/evenweiss/luminae-helper) — 安装或更新时，从本仓库最新正式 Tag 的快照读取公共技能和受管插件
 - 内部包装器（私有仓库，可内联附加技能后打包分发）
