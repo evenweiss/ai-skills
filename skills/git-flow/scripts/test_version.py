@@ -95,6 +95,7 @@ class VersionTests(unittest.TestCase):
         data = json.loads(result.stdout)
         self.assertEqual(expected, data["candidate"])
         self.assertEqual("ok", data["status"], data)
+        return data
 
     def test_hotfix_creation_and_finish_use_different_baselines(self):
         branches = ("hotfix/1.0.1", "hotfix/1.0.99", "release/1.0.1")
@@ -295,6 +296,70 @@ class VersionTests(unittest.TestCase):
         self.assert_rejected(
             "02.4.8", mode="create-release", branch="release/2.4.8", other_tag="02.4.8",
         )
+
+    def test_prefixed_history_preserves_ref_names_and_numeric_candidates(self):
+        for mode, branch, bump, candidate in [
+            ("create-hotfix", None, None, "hotfix/3.0.2"),
+            ("create-release", "release/3.1.0", None, "3.1.0"),
+            ("finish-feature", "feature/helper", "major", "4.0.0"),
+            ("finish-hotfix", "hotfix/3.0.2", "patch", "3.0.2"),
+            ("finish-release", "release/3.1.0", "minor", "3.1.0"),
+        ]:
+            with self.subTest(mode=mode):
+                data = self.assert_candidate(
+                    candidate, mode=mode, branch=branch, bump=bump, base="v3.0.1",
+                )
+                self.assertEqual("v3.0.1", data["base_tag"])
+
+    def test_mixed_history_orders_numbers_and_checks_production_aliases(self):
+        for earlier, later in [("2.9.9", "v2.10.0"), ("v2.9.9", "2.10.0")]:
+            with self.subTest(earlier=earlier):
+                self.assert_candidate(
+                    "2.10.1", mode="finish-feature", bump="patch", base=later, earlier_tag=earlier,
+                )
+        for mode, bump, candidate in [
+            ("create-hotfix", None, "hotfix/2.4.8"), ("finish-feature", "patch", "2.4.8"),
+        ]:
+            with self.subTest(mode=mode):
+                data = self.assert_candidate(
+                    candidate, mode=mode, bump=bump, base="v2.4.7", base_alias="2.4.7",
+                )
+                self.assertEqual("2.4.7", data["base_tag"])
+        self.assert_rejected(
+            "ambiguous", mode="finish-feature", bump="patch", earlier_tag="v2.4.7",
+        )
+        self.assert_rejected(
+            "differs from remote", mode="finish-feature", bump="patch",
+            base_alias="v2.4.7", missing_tag="v2.4.7",
+        )
+        self.assert_rejected(
+            "shallow", mode="finish-feature", bump="patch", earlier_tag="v2.5.0", shallow=True,
+        )
+
+    def test_prefixed_candidate_is_reserved_by_numeric_value(self):
+        self.assert_rejected(
+            "remote tag v2.4.8 already exists", mode="create-release",
+            branch="release/2.4.8", other_tag="v2.4.8",
+        )
+        self.assert_rejected(
+            "remote tag v2.4.8 already exists", mode="finish-feature", bump="patch",
+            other_tag="v2.4.8",
+        )
+        self.assert_rejected(
+            "local tag v2.4.8 already exists", mode="finish-hotfix", bump="patch",
+            local_tag="v2.4.8",
+        )
+
+    def test_prefix_is_only_for_historical_tags(self):
+        self.assert_candidate(
+            "hotfix/2.4.8", mode="create-hotfix", branches=("hotfix/v2.4.9",),
+        )
+        self.assert_rejected("X.Y.Z", mode="create-release", branch="release/v2.5.0")
+        for name in ("V3.0.0", "vv3.0.0", "v3.0.0-rc.1", "v3.0.0+build"):
+            with self.subTest(name=name):
+                self.assert_candidate(
+                    "2.4.8", mode="finish-feature", bump="patch", base_alias=name,
+                )
 
     def test_branch_creation_keeps_its_existing_contract(self):
         self.assert_candidate("hotfix/2.4.8", mode="create-hotfix")
