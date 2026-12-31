@@ -25,6 +25,11 @@ def version(text):
     return tuple(map(int, text.split("."))) if VERSION.fullmatch(text) else None
 
 
+def tag_version(name):
+    # Only historical tags may carry a prefix. Keep the original ref for Git checks.
+    return version(name.removeprefix("v"))
+
+
 def render(parts):
     return ".".join(map(str, parts))
 
@@ -77,7 +82,7 @@ def calculate(args):
     for ref in live:
         if ref.startswith("refs/tags/") and not ref.endswith("^{}"):
             name = ref.removeprefix("refs/tags/")
-            parsed = version(name)
+            parsed = tag_version(name)
             if parsed is not None:
                 tags.append((parsed, name))
 
@@ -96,7 +101,7 @@ def calculate(args):
         else:
             unmerged.append(name)
     if not reachable:
-        raise ValueError("no X.Y.Z tag reachable from remote production branch")
+        raise ValueError("no X.Y.Z or vX.Y.Z tag reachable from remote production branch")
 
     # A shallow boundary can hide a same-version alias or a higher production tag.
     if finishing and unmerged and git(repo, "rev-parse", "--is-shallow-repository") == "true":
@@ -109,8 +114,8 @@ def calculate(args):
         commits = git(repo, "rev-parse", *objects).splitlines()
         if len(commits) != len(objects) or len(set(commits)) != 1:
             raise ValueError(f"ambiguous production commits for version {render(tag_number)}")
-        if (tag_number, render(tag_number)) in reachable:
-            tag_name = render(tag_number)
+    if (tag_number, render(tag_number)) in reachable:
+        tag_name = render(tag_number)
     result = {
         "status": "ok",
         "mode": args.mode,
@@ -173,7 +178,7 @@ def calculate(args):
         if finishing:
             for ref in local_tags:
                 name = ref.removeprefix("refs/tags/")
-                if version(name) == target_number:
+                if tag_version(name) == target_number:
                     raise ValueError(f"local tag {name} already exists")
 
     if args.mode == "create-release":
