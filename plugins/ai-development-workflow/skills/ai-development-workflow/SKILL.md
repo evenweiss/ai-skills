@@ -23,7 +23,7 @@ description: 为开发需求安排工作流，尤其是只要求规划多端协�
 
 - 复用[统筹台账](references/coordination.md#统筹台账)及既有记录，保留目标与非目标、版本、决定来源、依赖、角色、唯一写入负责人、证据与停止点。派发、开工及交接前按[工作区定位](references/coordination.md#执行会话的工作区定位与操作范围)核对实际目录、分支、归并安排及允许范围。确认实际绑定或显式目录，不由路径推断权限。
 - 创建、复用、派单、再委派、消息、分支和 worktree、本地开发、提交、推送、合并、部署、配置发布、远程变更、数据库写入和真实 API 写入分别核对授权与工具许可。沿用仍有效且覆盖本次动作的授权。缺少写授权时先说明环境、动作及影响并取得授权。暂停或撤权立即停止相关安排和下游放行，沿获准路线通知并核实实际停写。
-- 每次接手由实际使用方做[接收验证](references/workflow.md#阶段接收与出口)。能参与讨论、能实施和能交付分别判断。缺口按[归属回流](references/workflow.md#问题归属与回流)，只暂停受影响部分。修正后核实实际采用，按[剩余进度](references/workflow.md#按影响恢复)实施、自验或复验。
+- 接手方做[接收验证](references/workflow.md#阶段接收与出口)，分清可参与、可实施、可交付。证据足以判断就停止该项取证。缺口按[归属回流](references/workflow.md#问题归属与回流)，只暂停受影响部分。修正后核实实际采用，按[剩余进度](references/workflow.md#按影响恢复)实施、自验或复验。
 - 单任务由开发者按影响自验，核对最终差异。已约定的专项或需求级独立验证按[验收与证据](references/verification.md#验收与证据)核实准入和独立性，先独立留存预期再参考自验。用户业务接受另行确认。
 
 ## 调度与续接
@@ -37,9 +37,9 @@ description: 为开发需求安排工作流，尤其是只要求规划多端协�
 | 场景 | 只补读需要的规则 |
 |---|---|
 | 术语、回传、用户沟通 | [术语](references/coordination.md#术语与易混概念)、[再委派](references/coordination.md#执行者再委派)、[局部与共性问题](references/coordination.md#局部沟通与统一收口) |
-| 方案可行性、能力复用、接口迁移、兼容与契约就绪、设计与实现同步，含单会话 | [基线与契约](references/coordination.md#基线与契约) |
+| 方案可行性、能力复用、迁移、重构、兼容与契约就绪、设计与实现同步，含单会话 | [基线与契约](references/coordination.md#基线与契约) |
 | 独立文档制作、修订或外部同步 | [分工与写前核对](references/coordination.md#文档任务的制作与确认)，有统筹时在制作清单、逐项核验或拟稿前落实派发 |
 | 临时排查、独立复现 | [临时 Bug 排查](references/coordination.md#临时-bug-排查) |
-| 专项取证、最小补证、环境受限、Mock、独立验证、多方验收或切换发布 | [验证与阶段出口](references/verification.md) |
+| 专项取证、最小补证、环境受限、Mock、独立验证、多方验收、高风险数据操作或切换发布 | [验证与阶段出口](references/verification.md) |
 | 重开或替换统筹、执行者接替、退出 | 创建前读[统筹接替流程](references/handoff.md#统筹接替流程)或[执行会话接替流程](references/handoff.md#执行会话接替流程) |
 | 已启用宿主保护或压缩续接 | [Codex 统筹保护与工作项登记](references/codex-coordinator.md)、[压缩续接与登记](references/coordination.md#插件的压缩续接)。Claude Code 用宿主实际替换的 `${CLAUDE_SESSION_ID}`，未替换时不可用作 ID |
